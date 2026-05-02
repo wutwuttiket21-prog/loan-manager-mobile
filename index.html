@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>จัดการเงินกู้</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Investment WutW</p>
+          <h1>จัดการเงินกู้</h1>
+        </div>
+        <button class="icon-button" id="openSettings" type="button" aria-label="ตั้งค่า">⚙</button>
+      </header>
+
+      <aside class="notice hidden" id="connectionNotice">
+        <strong id="noticeTitle">ยังไม่ได้ตั้งค่า GAS URL</strong>
+        <span id="noticeMessage">เปิดตั้งค่าแล้ววาง Web App URL จาก Apps Script เพื่อเริ่มใช้งาน</span>
+        <button class="text-button" id="noticeSettings" type="button">ตั้งค่า</button>
+      </aside>
+
+      <main>
+        <section class="tab-panel active" id="dashboardPanel" data-panel="dashboard">
+          <div class="summary-grid">
+            <article class="summary-card primary">
+              <span>ยอดคงเหลือรวม</span>
+              <strong id="totalBalance">฿0</strong>
+            </article>
+            <article class="summary-card">
+              <span>ดอกเบี้ย/เดือน</span>
+              <strong id="totalInterest">฿0</strong>
+            </article>
+            <article class="summary-card">
+              <span>ลูกหนี้ทั้งหมด</span>
+              <strong id="loanCount">0</strong>
+            </article>
+            <article class="summary-card">
+              <span>ต้องติดตาม</span>
+              <strong id="alertCount">0</strong>
+            </article>
+          </div>
+
+          <section class="panel">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">By Type</p>
+                <h2>สรุปแยกประเภท</h2>
+              </div>
+              <button class="icon-button small" id="refreshButton" type="button" aria-label="โหลดข้อมูลใหม่">↻</button>
+            </div>
+            <div class="type-summary" id="typeSummary"></div>
+          </section>
+
+          <section class="panel">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Alerts</p>
+                <h2>รายการใกล้ครบ / เกินกำหนด</h2>
+              </div>
+            </div>
+            <div class="alert-list" id="alertList"></div>
+          </section>
+        </section>
+
+        <section class="tab-panel" id="borrowersPanel" data-panel="borrowers">
+          <section class="panel">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Borrowers</p>
+                <h2>รายชื่อผู้กู้</h2>
+              </div>
+            </div>
+
+            <div class="filter-grid">
+              <label class="field">
+                <span>ค้นหา</span>
+                <input id="searchInput" type="search" placeholder="ชื่อผู้กู้หรือรายการ" />
+              </label>
+              <label class="field">
+                <span>ประเภท</span>
+                <select id="typeFilter">
+                  <option value="all">ทั้งหมด</option>
+                  <option value="loan">เงินกู้</option>
+                  <option value="installment">ผ่อนของ</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="empty-state hidden" id="emptyState">
+              <strong>ไม่พบรายการ</strong>
+              <span>ลองเปลี่ยนคำค้นหา หรือเพิ่มรายการใหม่</span>
+            </div>
+            <div class="loan-list" id="loanList"></div>
+          </section>
+        </section>
+
+        <section class="tab-panel" id="addPanel" data-panel="add">
+          <section class="panel">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Master</p>
+                <h2>เพิ่มรายการใหม่</h2>
+              </div>
+            </div>
+
+            <form id="loanForm" class="stack">
+              <div class="type-toggle" role="radiogroup" aria-label="ประเภทรายการ">
+                <label>
+                  <input type="radio" name="type" value="loan" checked />
+                  <span>เงินกู้</span>
+                </label>
+                <label>
+                  <input type="radio" name="type" value="installment" />
+                  <span>ผ่อนของ</span>
+                </label>
+              </div>
+
+              <label class="field">
+                <span>ชื่อผู้กู้ / ลูกค้า</span>
+                <input id="borrowerName" type="text" placeholder="เช่น คุณสมชาย" required />
+              </label>
+
+              <label class="field">
+                <span>รายการ / หมายเหตุ</span>
+                <input id="remark" type="text" placeholder="เช่น เงินกู้ส่วนตัว หรือ ผ่อนโทรศัพท์" />
+              </label>
+
+              <div class="field-row">
+                <label class="field">
+                  <span>เงินต้น</span>
+                  <input id="principal" type="number" min="1" step="100" placeholder="10000" required />
+                </label>
+                <label class="field">
+                  <span>ดอกเบี้ย %/เดือน</span>
+                  <input id="rate" type="number" min="0" step="0.1" placeholder="5" required />
+                </label>
+              </div>
+
+              <div class="field-row">
+                <label class="field">
+                  <span>วัน Routine</span>
+                  <input id="dueDay" type="number" min="1" max="31" step="1" placeholder="15" required />
+                </label>
+                <label class="field">
+                  <span>วันที่เริ่ม</span>
+                  <input id="startDate" type="date" />
+                </label>
+              </div>
+
+              <button class="primary-button" type="submit">บันทึกรายการ</button>
+            </form>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <nav class="bottom-nav" aria-label="เมนูหลัก">
+      <button class="nav-button active" type="button" data-tab="dashboard">
+        <span>⌂</span>
+        Dashboard
+      </button>
+      <button class="nav-button" type="button" data-tab="borrowers">
+        <span>☰</span>
+        รายชื่อ
+      </button>
+      <button class="nav-button" type="button" data-tab="add">
+        <span>＋</span>
+        เพิ่มรายการ
+      </button>
+    </nav>
+
+    <dialog id="settingsDialog">
+      <form method="dialog" class="dialog-card" id="settingsForm">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Settings</p>
+            <h2>ตั้งค่า Apps Script</h2>
+          </div>
+          <button class="icon-button ghost" data-close-dialog type="button" aria-label="ปิด">×</button>
+        </div>
+        <label class="field">
+          <span>GAS Web App URL</span>
+          <input id="gasUrl" type="url" placeholder="https://script.google.com/macros/s/..." />
+        </label>
+        <div class="dialog-actions">
+          <button class="secondary-button" id="testConnection" type="button">ทดสอบ</button>
+          <button class="primary-button" value="default" type="submit">บันทึก</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="paymentDialog">
+      <form method="dialog" class="dialog-card" id="paymentForm">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Payment</p>
+            <h2 id="paymentTitle">รับดอกเบี้ย</h2>
+          </div>
+          <button class="icon-button ghost" data-close-dialog type="button" aria-label="ปิด">×</button>
+        </div>
+        <input id="paymentName" type="hidden" />
+        <label class="field">
+          <span>จำนวนดอกเบี้ยที่รับ</span>
+          <input id="paymentAmount" type="number" min="1" step="100" required />
+        </label>
+        <label class="field">
+          <span>หมายเหตุ</span>
+          <input id="paymentNote" type="text" placeholder="เช่น โอนแล้ว" />
+        </label>
+        <button class="primary-button" value="default" type="submit">บันทึกรับดอก</button>
+      </form>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
